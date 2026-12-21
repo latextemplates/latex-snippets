@@ -35,6 +35,14 @@ const config = {
     ],
   ],
 
+  // Offline search index, built with the site (no external service).
+  themes: [
+    [
+      "@easyops-cn/docusaurus-search-local",
+      { docsRouteBasePath: "/", indexBlog: false, language: ["en", "de"], hashed: true },
+    ],
+  ],
+
   themeConfig: {
     // Prism doesn't bundle LaTeX by default; load it so ```latex blocks are
     // syntax-highlighted.
