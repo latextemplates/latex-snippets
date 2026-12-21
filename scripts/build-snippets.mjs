@@ -57,7 +57,7 @@ const TEMPLATES = join(GENERATOR_DIR, "generators/app/templates");
 const BUILD = join(ROOT, "build");
 // Pages the generator does not cover take a complete MWE from the GADR submodule.
 const GADR = join(ROOT, "gadr-latex-packages");
-const GADR_URL = "https://github.com/latextemplates/gadr-latex-packages/blob/main";
+const GADR_URL = "https://latextemplates.github.io/gadr-latex-packages";
 // The MWE's page setup (sized to crop its PNG) is not part of the snippet.
 const GADR_PAGE_SETUP =
   /\\documentclass(\[[^\]]*\])?\{[^}]*\}|\\usepackage\[[^\]]*\]\{geometry\}|\\pagestyle\{empty\}/g;
@@ -455,7 +455,7 @@ async function compileFragmentToSvg(
 // The GADR (why this package, which alternatives) the page links to.
 function gadrProp(meta) {
   const name = meta.gadr ?? (meta.mwe && dirname(meta.mwe));
-  return name ? ` gadr=${JSON.stringify(`${GADR_URL}/${name}.md`)}` : "";
+  return name ? ` gadr=${JSON.stringify(`${GADR_URL}/${name}/`)}` : "";
 }
 
 const MWE_NOTE = {
