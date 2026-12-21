@@ -33,6 +33,9 @@
 //   description — one-sentence summary of what the package does (English)
 //   config      — optional generator switch overrides that make THIS package the
 //                 active one (e.g. { listings: "listings" }, { todo: "pdfcomment" })
+//   preamble    — \usepackage line of a package without a template of its own; replaces
+//                 stem. Needs `compare`, which checks it against the generated preamble
+//   start       — with preamble: setup the package needs right after \begin{document}
 //   de          — German overrides: { description }
 //   companion   — optional verified cross-reference to "The LaTeX Companion"
 //   compare     — Bad/Good card: comparisons/<slug>.tex is compiled without and
@@ -383,6 +386,59 @@ export const snippets = {
           "Die URL darf nur nach einem Schrägstrich oder Bindestrich umbrechen, sodass die Zeile davor halb leer bleibt oder die URL in den Rand ragt.",
         solution:
           "Die URL bricht dort um, wo die Zeile endet, und bleibt im Satzspiegel.",
+      },
+    },
+  },
+  selnolig: {
+    gadr: "ligatures",
+    category: "Typography",
+    ctan: ["selnolig"],
+    preamble: "\\usepackage[english]{selnolig}",
+    description:
+      "No ligatures across the parts of a compound word in English texts (LuaLaTeX only). For German texts, use [autotype](autotype).",
+    compare: {
+      width: "4.5cm",
+      problem:
+        "TeX joins “fl” and “ff” everywhere, also where two parts of a word meet: off·line, shelf·ful, self·less.",
+      solution:
+        "The letters stay apart where the parts of a word meet; correct ligatures, as in “flower” and “office”, are kept.",
+    },
+    de: {
+      description:
+        "Keine Ligaturen über Wortfugen hinweg in englischen Texten (nur LuaLaTeX). Für deutsche Texte siehe [autotype](autotype).",
+      compare: {
+        problem:
+          "TeX verbindet „fl“ und „ff“ überall, auch dort, wo zwei Wortteile aufeinandertreffen: off·line, shelf·ful, self·less.",
+        solution:
+          "An der Wortfuge bleiben die Buchstaben getrennt; richtige Ligaturen wie in „flower“ und „office“ bleiben erhalten.",
+      },
+    },
+  },
+  autotype: {
+    gadr: "ligatures",
+    category: "Typography",
+    ctan: ["autotype"],
+    // The templates load autotype in German documents only.
+    config: { lang: "de", language: "de" },
+    preamble: "\\usepackage{autotype}",
+    start: "\\autotypelangoptions{ngerman}{ligatures=selective}",
+    description:
+      "No ligatures across the parts of a compound word in German texts (LuaLaTeX only). For English texts, use [selnolig](selnolig).",
+    compare: {
+      width: "4.5cm",
+      problem:
+        "TeX joins “fl” and “fi” everywhere, also where two parts of a word meet: Auf·lage, Schilf·insel, Kauf·leute.",
+      solution:
+        "The letters stay apart where the parts of a word meet; correct ligatures, as in “Flasche” and “Grafik”, are kept.",
+    },
+    de: {
+      description:
+        "Keine Ligaturen über Wortfugen hinweg in deutschen Texten (nur LuaLaTeX). Für englische Texte siehe [selnolig](selnolig).",
+      compare: {
+        problem:
+          "TeX verbindet „fl“ und „fi“ überall, auch dort, wo zwei Wortteile aufeinandertreffen: Auf·lage, Schilf·insel, Kauf·leute.",
+        solution:
+          "An der Wortfuge bleiben die Buchstaben getrennt; richtige Ligaturen wie in „Flasche“ und „Grafik“ bleiben erhalten.",
       },
     },
   },
