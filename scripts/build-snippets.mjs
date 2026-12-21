@@ -669,7 +669,7 @@ async function compilePagesToSvg(svgSlug, genDir, preamble, fragment, page) {
   return out;
 }
 
-async function buildComparison(slug, cfg, packagePreamble, compare) {
+async function buildComparison(slug, cfg, packagePreamble, compare, start = "") {
   const fragment = await readFile(join(ROOT, "comparisons", `${slug}.tex`), "utf8");
   const { genDir, preamble } = await getBase(cfg, "en");
   const snippet = packagePreamble.trim();
@@ -687,7 +687,7 @@ async function buildComparison(slug, cfg, packagePreamble, compare) {
   // last line against twice the indent.
   const boxed = `\\begin{minipage}{${compare.width ?? COMPARE_WIDTH}}\\setlength{\\parindent}{1.5em}\n${fragment}\\end{minipage}`;
   const before = await compileFragmentToSvg(`${slug}-without`, 0, genDir, without, boxed, null, null);
-  const after = await compileFragmentToSvg(`${slug}-with`, 0, genDir, COMPARE_PREAMBLE + preamble, boxed, null, null);
+  const after = await compileFragmentToSvg(`${slug}-with`, 0, genDir, COMPARE_PREAMBLE + preamble, `${start}\n${boxed}`.trim(), null, null);
   return { code: fragment.trim(), before: [before], after: [after] };
 }
 
@@ -698,12 +698,12 @@ async function buildPackage(slug, meta, locale) {
 
   const exampleSrc = resolveSrc(stem, "example", locale);
   const preambleSrc = resolveSrc(meta.preambleStem ?? stem, "preamble", locale);
-  if (!exampleSrc && !preambleSrc) {
+  if (!exampleSrc && !preambleSrc && !meta.preamble) {
     console.log(`  (no example or preamble for stem '${stem}'; skipping)`);
     return false;
   }
   // No example (e.g. microtype): the page shows just the preamble snippet.
-  const localized = (exampleSrc ?? preambleSrc).localized; // true → genuine .de content
+  const localized = (exampleSrc ?? preambleSrc)?.localized ?? false; // true → genuine .de content
   const contentLocale = localized ? locale : "en";
 
   const exampleProps = {
@@ -740,7 +740,7 @@ async function buildPackage(slug, meta, locale) {
   // The package's own preamble snippet (\usepackage … setup), shown on the page.
   // Uses the .de preamble where available even when the example falls back to en
   // (e.g. cleveref/siunitx have a German preamble but English example).
-  let packagePreamble = null;
+  let packagePreamble = meta.preamble ?? null;
   if (preambleSrc) {
     try {
       packagePreamble = await renderTemplate(preambleSrc.file, exampleProps);
@@ -776,12 +776,14 @@ async function buildPackage(slug, meta, locale) {
   let comparison = null;
   if (meta.compare) {
     if (locale === "en") {
-      comparison = await buildComparison(slug, cfg, packagePreamble, meta.compare);
+      comparison = await buildComparison(slug, cfg, packagePreamble, meta.compare, meta.start);
       enComparisonBuilt.set(slug, comparison);
     } else {
       comparison = enComparisonBuilt.get(slug);
     }
   }
+
+  if (meta.start) packagePreamble += `\n\\begin{document}\n${meta.start}`;
 
   const writePage = async (built) => {
     await mkdir(dirname(outMdx), { recursive: true });
